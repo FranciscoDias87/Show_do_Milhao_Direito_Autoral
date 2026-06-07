@@ -29,6 +29,7 @@ import {
 export default function App() {
   // Game states
   const [gameState, setGameState] = useState<'start' | 'playing' | 'gameover' | 'victory'>('start');
+  const [activeMobileTab, setActiveMobileTab] = useState<'game' | 'ladder' | 'library'>('game');
   const [currentLevel, setCurrentLevel] = useState<number>(1);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [isAnswered, setIsAnswered] = useState<boolean>(false);
@@ -69,6 +70,7 @@ export default function App() {
 
     sound.playSelect();
     setGameState('playing');
+    setActiveMobileTab('game');
     setCurrentLevel(1);
     setSelectedOption(null);
     setIsAnswered(false);
@@ -237,15 +239,15 @@ export default function App() {
       {/* Header bar section */}
       <header className="bg-white border-b border-slate-200 px-4 py-3 shrink-0 backdrop-blur-md select-none sticky top-0 z-40 shadow-xs">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 bg-gradient-to-br from-amber-500 to-yellow-400 rounded-lg flex items-center justify-center text-slate-950 font-black text-base shadow-lg shadow-amber-500/10">
+          <div className="flex items-center gap-2 md:gap-2.5 min-w-0">
+            <div className="w-8 h-8 md:w-9 md:h-9 bg-gradient-to-br from-amber-500 to-yellow-400 rounded-lg flex items-center justify-center text-slate-950 font-black text-sm md:text-base shadow-lg shadow-amber-500/10 shrink-0">
               $
             </div>
-            <div>
-              <h1 className="text-sm md:text-base font-black text-amber-600 tracking-tight flex items-center gap-1">
-                Show de Direitos Autorais em UI/UX <span className="text-[10px] bg-slate-100 text-amber-700 font-bold px-2 py-0.5 rounded-md border border-amber-500/20">Aulas 07 & 08</span>
+            <div className="min-w-0">
+              <h1 className="text-xs sm:text-sm md:text-base font-black text-amber-600 tracking-tight flex flex-wrap items-center gap-1 leading-tight">
+                Show de Direitos Autorais em UI/UX <span className="text-[8px] sm:text-[9px] bg-slate-100 text-amber-700 font-bold px-1.5 py-0.5 rounded-md border border-amber-500/20 shrink-0">Aulas 07 & 08</span>
               </h1>
-              <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">
+              <p className="text-[8px] sm:text-[10px] text-slate-500 font-semibold uppercase tracking-wider truncate">
                 Curso Técnico em Desenvolvimento de Sistemas
               </p>
             </div>
@@ -349,178 +351,233 @@ export default function App() {
 
         {/* PLAYING VIEW COMPONENT */}
         {gameState === 'playing' && (
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+          <div className="flex flex-col">
             
-            {/* Left side 3-columns spans question, lifelines & host speak */}
-            <div className="lg:col-span-3 space-y-6">
-              
-              {/* Host Speech bubble block */}
-              <div className="bg-white border border-slate-200 rounded-3xl p-4 flex items-start gap-4 shadow-md select-none relative overflow-hidden">
-                <div className="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-xl shrink-0">
-                  🎙️
-                </div>
-                <div>
-                  <span className="text-[9px] font-black uppercase text-amber-600 tracking-widest block mb-0.5">Professor Apresentador diz:</span>
-                  <p className="text-xs text-slate-705 leading-relaxed italic pr-2 font-medium">
-                    "{hostSpeak}"
-                  </p>
-                </div>
-              </div>
-
-              {/* Renders Discursive Section or Multiple Choice Questions */}
-              {activeQuestion.type === 'discursive' ? (
-                <DiscursiveSection
-                  activeQuestion={activeQuestion}
-                  onSubmitCorrect={handleDiscursiveSuccess}
-                  onWrongAnswer={handleWalkAway}
-                />
-              ) : (
-                /* Multiple Choice Options Box */
-                <div className="bg-white border border-slate-200 shadow-md rounded-3xl p-5 md:p-6 relative overflow-hidden select-none">
-                  {/* Category level helper badges */}
-                  <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-                    <span className="px-3 py-1 bg-indigo-50 border border-indigo-200 text-indigo-700 font-black text-[9px] uppercase tracking-wider rounded-lg">
-                      Tópico: {activeQuestion.category.toUpperCase()}
-                    </span>
-                    <span className="text-[10px] font-black text-amber-700 uppercase tracking-widest bg-yellow-500/10 px-2.5 py-1 rounded-lg border border-yellow-500/20 animate-pulse">
-                      Valendo {activeQuestion.prize}!
-                    </span>
-                  </div>
-
-                  <h2 className="text-sm md:text-base font-bold text-slate-800 leading-relaxed mb-4">
-                    📋 {activeQuestion.scenario}
-                  </h2>
-
-                  {/* Options layout */}
-                  <div className="space-y-2.5 mb-6">
-                    {activeQuestion.options?.map((opt, idx) => {
-                      const letter = String.fromCharCode(65 + idx);
-                      const isSelected = selectedOption === idx;
-                      const isOptionEliminated = cardRemovedOptions.includes(idx);
-
-                      let optionStyle = "border-slate-200 bg-slate-50/50 hover:bg-slate-100/70 hover:border-slate-300 text-slate-700";
-                      
-                      if (isOptionEliminated) {
-                        optionStyle = "opacity-25 bg-slate-100 border-slate-200 text-slate-400 line-through cursor-not-allowed";
-                      } else if (isAnswered) {
-                        if (idx === activeQuestion.correctAnswerIndex) {
-                          optionStyle = "border-emerald-500 bg-emerald-50 text-emerald-700 ring-2 ring-emerald-200";
-                        } else if (isSelected) {
-                          optionStyle = "border-red-500 bg-red-50 text-red-700 ring-2 ring-red-200";
-                        }
-                      } else if (isSelected) {
-                        optionStyle = "border-amber-500 bg-amber-50 text-amber-800 ring-2 ring-amber-400/50";
-                      }
-
-                      return (
-                        <button
-                          key={idx}
-                          disabled={isAnswered || isOptionEliminated}
-                          onClick={() => handleChooseOption(idx)}
-                          className={`w-full p-4 rounded-2xl text-left border text-xs leading-relaxed transition-all flex items-start gap-3.5 focus:outline-hidden ${
-                            isOptionEliminated ? '' : 'cursor-pointer hover:scale-[100.5%] active:scale-[99.5%]'
-                          } ${optionStyle}`}
-                        >
-                          <span className={`w-6 h-6 rounded-lg font-black text-[11px] flex items-center justify-center shrink-0 border ${
-                            isSelected 
-                              ? 'bg-amber-400 text-slate-950 border-amber-300' 
-                              : isAnswered && idx === activeQuestion.correctAnswerIndex 
-                              ? 'bg-emerald-400 text-slate-950 border-emerald-355'
-                              : 'bg-slate-100 border-slate-200 text-slate-500'
-                          }`}>
-                            {letter}
-                          </span>
-                          <span className="flex-1 font-medium">{opt}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Decision Button tools */}
-                  <div className="flex gap-2.5 flex-wrap">
-                    {!isAnswered ? (
-                      <button
-                        onClick={handleConfirmAnswer}
-                        disabled={selectedOption === null}
-                        className={`flex-1 py-3.5 text-xs font-black uppercase rounded-xl transition-all flex items-center justify-center gap-1.5 ${
-                          selectedOption === null
-                            ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
-                            : 'bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-yellow-400 hover:to-amber-500 text-slate-950 font-black cursor-pointer hover:scale-101 shadow-lg shadow-yellow-500/5'
-                        }`}
-                      >
-                        Confirmar Resposta ⚖️
-                      </button>
-                    ) : (
-                      <button
-                        onClick={handleNextRound}
-                        className="flex-1 py-3.5 bg-indigo-650 hover:bg-indigo-700 text-white font-black text-xs uppercase rounded-xl cursor-pointer hover:scale-101 transition-all flex items-center justify-center gap-1.5"
-                      >
-                        Avançar para Próxima Pergunta <ChevronRight className="w-4 h-4" />
-                      </button>
-                    )}
-
-                    <button
-                      onClick={handleWalkAway}
-                      className="px-5 py-3.5 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-extrabold uppercase rounded-xl border border-red-200 cursor-pointer transition-colors"
-                    >
-                      Parar e Sair
-                    </button>
-                  </div>
-
-                  {/* Explanation card triggered after answering */}
-                  {isAnswered && (
-                    <div className="mt-4 p-4 rounded-2xl bg-slate-100/70 border border-slate-200 text-[11px] leading-relaxed text-slate-650 animate-in fade-in duration-200">
-                      <strong className="text-slate-700 block mb-1">Fundamento Jurídico da Questão:</strong>
-                      {activeQuestion.explanation}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Emergence lifeline panel */}
-              <Lifelines
-                skipsRemaining={skipsRemaining}
-                isCardsUsed={isCardsUsed}
-                isPeersUsed={isPeersUsed}
-                isAudienceUsed={isAudienceUsed}
-                activeQuestion={activeQuestion}
-                onUseSkip={handleUseSkip}
-                onUseCards={handleUseCards}
-                onUsePeers={handleUsePeers}
-                onUseAudience={handleUseAudience}
-                disabled={activeQuestion.type === 'discursive' || isAnswered}
-              />
+            {/* Mobile-only Segmented Navigation Tabs */}
+            <div className="lg:hidden grid grid-cols-3 bg-white p-1 rounded-2xl border border-slate-200 mb-4 shadow-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playSelect();
+                  setActiveMobileTab('game');
+                }}
+                className={`py-3 text-[11px] font-black uppercase rounded-xl transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 ${
+                  activeMobileTab === 'game'
+                    ? 'bg-amber-500 text-slate-950 shadow-xs font-black'
+                    : 'text-slate-500 hover:text-slate-850'
+                }`}
+              >
+                <span>🎮</span> <span className="tracking-wide">Jogo</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playSelect();
+                  setActiveMobileTab('ladder');
+                }}
+                className={`py-3 text-[11px] font-black uppercase rounded-xl transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 ${
+                  activeMobileTab === 'ladder'
+                    ? 'bg-amber-500 text-slate-950 shadow-xs font-black'
+                    : 'text-slate-500 hover:text-slate-850'
+                }`}
+              >
+                <span>🏆</span> <span className="tracking-wide">Escalada</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playSelect();
+                  setActiveMobileTab('library');
+                }}
+                className={`py-3 text-[11px] font-black uppercase rounded-xl transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 ${
+                  activeMobileTab === 'library'
+                    ? 'bg-indigo-600 text-white shadow-xs font-black'
+                    : 'text-slate-500 hover:text-slate-850'
+                }`}
+              >
+                <span>📚</span> <span className="tracking-wide">Estudos</span>
+              </button>
             </div>
 
-            {/* Right columns spans live progression and cheat sheet side-by-side */}
-            <div className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
               
-              {/* User Stats visual feedback */}
-              <div className="bg-white border border-slate-200 shadow-md p-4 rounded-2xl select-none">
-                <span className="text-[8px] font-black uppercase text-slate-500 tracking-wider">Estudante Conectado Síncrono</span>
-                <div className="flex items-center gap-3 mt-2">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-lg shrink-0 text-indigo-600">
-                    🥇
+              {/* Left side spans question, lifelines & host speak */}
+              <div className={`${activeMobileTab === 'game' ? 'block' : 'hidden'} lg:block lg:col-span-3 space-y-6 animate-in fade-in duration-150`}>
+                
+                {/* Host Speech bubble block */}
+                <div className="bg-white border border-slate-200 rounded-3xl p-4 flex items-start gap-4 shadow-md select-none relative overflow-hidden">
+                  <div className="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-xl shrink-0">
+                    🎙️
                   </div>
-                  <div className="min-w-0">
-                    <h4 className="text-xs font-bold text-slate-800 truncate">{studentStats.name}</h4>
-                    <span className="text-[10px] text-amber-600 font-extrabold tracking-wide uppercase">{selectedTeam}</span>
+                  <div>
+                    <span className="text-[9px] font-black uppercase text-amber-600 tracking-widest block mb-0.5">Professor Apresentador diz:</span>
+                    <p className="text-xs text-slate-705 leading-relaxed italic pr-2 font-medium">
+                      "{hostSpeak}"
+                    </p>
                   </div>
                 </div>
-                <div className="mt-3.5 pt-3.5 border-t border-slate-100 flex justify-between items-center text-[10px]">
-                  <span className="text-slate-500 font-extrabold">PRÊMIO ACUMULADO:</span>
-                  <span className="text-amber-600 font-black text-xs font-mono">R$ {studentStats.winnings.toLocaleString()}</span>
+
+                {/* Renders Discursive Section or Multiple Choice Questions */}
+                {activeQuestion.type === 'discursive' ? (
+                  <DiscursiveSection
+                    activeQuestion={activeQuestion}
+                    onSubmitCorrect={handleDiscursiveSuccess}
+                    onWrongAnswer={handleWalkAway}
+                  />
+                ) : (
+                  /* Multiple Choice Options Box */
+                  <div className="bg-white border border-slate-200 shadow-md rounded-3xl p-5 md:p-6 relative overflow-hidden select-none">
+                    {/* Category level helper badges */}
+                    <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                      <span className="px-3 py-1 bg-indigo-50 border border-indigo-200 text-indigo-700 font-black text-[9px] uppercase tracking-wider rounded-lg">
+                        Tópico: {activeQuestion.category.toUpperCase()}
+                      </span>
+                      <span className="text-[10px] font-black text-amber-700 uppercase tracking-widest bg-yellow-500/10 px-2.5 py-1 rounded-lg border border-yellow-500/20 animate-pulse">
+                        Valendo {activeQuestion.prize}!
+                      </span>
+                    </div>
+
+                    <h2 className="text-sm md:text-base font-bold text-slate-800 leading-relaxed mb-4">
+                      📋 {activeQuestion.scenario}
+                    </h2>
+
+                    {/* Options layout */}
+                    <div className="space-y-2.5 mb-6">
+                      {activeQuestion.options?.map((opt, idx) => {
+                        const letter = String.fromCharCode(65 + idx);
+                        const isSelected = selectedOption === idx;
+                        const isOptionEliminated = cardRemovedOptions.includes(idx);
+
+                        let optionStyle = "border-slate-200 bg-slate-50/50 hover:bg-slate-100/70 hover:border-slate-300 text-slate-700";
+                        
+                        if (isOptionEliminated) {
+                          optionStyle = "opacity-25 bg-slate-100 border-slate-200 text-slate-400 line-through cursor-not-allowed";
+                        } else if (isAnswered) {
+                          if (idx === activeQuestion.correctAnswerIndex) {
+                            optionStyle = "border-emerald-500 bg-emerald-50 text-emerald-700 ring-2 ring-emerald-200";
+                          } else if (isSelected) {
+                            optionStyle = "border-red-500 bg-red-50 text-red-700 ring-2 ring-red-200";
+                          }
+                        } else if (isSelected) {
+                          optionStyle = "border-amber-500 bg-amber-50 text-amber-800 ring-2 ring-amber-400/50";
+                        }
+
+                        return (
+                          <button
+                            key={idx}
+                            disabled={isAnswered || isOptionEliminated}
+                            onClick={() => handleChooseOption(idx)}
+                            className={`w-full p-4 rounded-2xl text-left border text-xs leading-relaxed transition-all flex items-start gap-3.5 focus:outline-hidden ${
+                              isOptionEliminated ? '' : 'cursor-pointer hover:scale-[100.5%] active:scale-[99.5%]'
+                            } ${optionStyle}`}
+                          >
+                            <span className={`w-6 h-6 rounded-lg font-black text-[11px] flex items-center justify-center shrink-0 border ${
+                              isSelected 
+                                ? 'bg-amber-400 text-slate-950 border-amber-300' 
+                                : isAnswered && idx === activeQuestion.correctAnswerIndex 
+                                ? 'bg-emerald-400 text-slate-950 border-emerald-355'
+                                : 'bg-slate-100 border-slate-200 text-slate-500'
+                            }`}>
+                              {letter}
+                            </span>
+                            <span className="flex-1 font-medium">{opt}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Decision Button tools */}
+                    <div className="flex gap-2.5 flex-wrap">
+                      {!isAnswered ? (
+                        <button
+                          onClick={handleConfirmAnswer}
+                          disabled={selectedOption === null}
+                          className={`flex-grow py-3.5 text-xs font-black uppercase rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+                            selectedOption === null
+                              ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
+                              : 'bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-yellow-400 hover:to-amber-500 text-slate-950 font-black cursor-pointer hover:scale-101 shadow-lg shadow-yellow-500/5'
+                          }`}
+                        >
+                          Confirmar Resposta ⚖️
+                        </button>
+                      ) : (
+                        <button
+                          onClick={handleNextRound}
+                          className="flex-grow py-3.5 bg-indigo-650 hover:bg-indigo-700 text-white font-black text-xs uppercase rounded-xl cursor-pointer hover:scale-101 transition-all flex items-center justify-center gap-1.5"
+                        >
+                          Avançar para Próxima Pergunta <ChevronRight className="w-4 h-4" />
+                        </button>
+                      )}
+
+                      <button
+                        onClick={handleWalkAway}
+                        className="px-5 py-3.5 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-extrabold uppercase rounded-xl border border-red-200 cursor-pointer transition-colors shrink-0"
+                      >
+                        Parar
+                      </button>
+                    </div>
+
+                    {/* Explanation card triggered after answering */}
+                    {isAnswered && (
+                      <div className="mt-4 p-4 rounded-2xl bg-slate-100/70 border border-slate-200 text-[11px] leading-relaxed text-slate-650 animate-in fade-in duration-200">
+                        <strong className="text-slate-700 block mb-1">Fundamento Jurídico da Questão:</strong>
+                        {activeQuestion.explanation}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Emergence lifeline panel */}
+                <Lifelines
+                  skipsRemaining={skipsRemaining}
+                  isCardsUsed={isCardsUsed}
+                  isPeersUsed={isPeersUsed}
+                  isAudienceUsed={isAudienceUsed}
+                  activeQuestion={activeQuestion}
+                  onUseSkip={handleUseSkip}
+                  onUseCards={handleUseCards}
+                  onUsePeers={handleUsePeers}
+                  onUseAudience={handleUseAudience}
+                  disabled={activeQuestion.type === 'discursive' || isAnswered}
+                />
+              </div>
+
+              {/* Right columns spans live progression and cheat sheet side-by-side */}
+              <div className="lg:block lg:col-span-1 space-y-6">
+                
+                {/* Stats box & Ladder - On mobile visible only when 'ladder' tab is active */}
+                <div className={`${activeMobileTab === 'ladder' ? 'block animate-in fade-in duration-150' : 'hidden'} lg:block space-y-6`}>
+                  {/* User Stats visual feedback */}
+                  <div className="bg-white border border-slate-200 shadow-md p-4 rounded-2xl select-none">
+                    <span className="text-[8px] font-black uppercase text-slate-500 tracking-wider">Estudante Conectado Síncrono</span>
+                    <div className="flex items-center gap-3 mt-2">
+                      <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-lg shrink-0 text-indigo-600">
+                        🥇
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-bold text-slate-800 truncate">{studentStats.name}</h4>
+                        <span className="text-[10px] text-amber-600 font-extrabold tracking-wide uppercase">{selectedTeam}</span>
+                      </div>
+                    </div>
+                    <div className="mt-3.5 pt-3.5 border-t border-slate-100 flex justify-between items-center text-[10px]">
+                      <span className="text-slate-500 font-extrabold">PRÊMIO ACUMULADO:</span>
+                      <span className="text-amber-600 font-black text-xs font-mono">R$ {studentStats.winnings.toLocaleString()}</span>
+                    </div>
+                  </div>
+
+                  {/* Prize ladder progression */}
+                  <MilhaoLadder
+                    questions={MILHAO_QUESTIONS}
+                    currentLevel={currentLevel}
+                  />
+                </div>
+
+                {/* Study Library - On mobile visible only when 'library' tab is active */}
+                <div className={`${activeMobileTab === 'library' ? 'block animate-in fade-in duration-150' : 'hidden'} lg:block`}>
+                  <StudyLibrary />
                 </div>
               </div>
 
-              {/* Prize ladder progression */}
-              <MilhaoLadder
-                questions={MILHAO_QUESTIONS}
-                currentLevel={currentLevel}
-              />
-
-              {/* Study helper biblioteca */}
-              <StudyLibrary />
             </div>
           </div>
         )}
