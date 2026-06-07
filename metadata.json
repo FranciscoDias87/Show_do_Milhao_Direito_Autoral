@@ -1,0 +1,6 @@
+{
+  "name": "Show do Milhão: Direito Autoral & UI/UX",
+  "description": "Jogo clássico de perguntas e respostas Show do Milhão adaptado para o ensino interativo de Direito Autoral em UI/UX, com ajudas de cartas, plateia, universitários e desafios discursivos fundamentados baseados nas Aulas 07 e 08.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
